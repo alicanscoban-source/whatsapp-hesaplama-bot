@@ -1,3 +1,4 @@
+
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 const express = require('express');
@@ -13,26 +14,47 @@ app.listen(PORT, () => {
     console.log(`Sunucu ${PORT} portunda çalışıyor.`);
 });
 
+console.log('WhatsApp istemcisi hazırlanıyor...');
+
 const client = new Client({
     authStrategy: new LocalAuth(),
-puppeteer: {
-    headless: true,
-    executablePath: '/opt/render/project/src/.cache/puppeteer/chrome/linux-146.0.7680.31/chrome-linux64/chrome',
-    args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage'
-    ]
-}
+    puppeteer: {
+        headless: true,
+        executablePath: '/opt/render/project/src/.cache/puppeteer/chrome/linux-146.0.7680.31/chrome-linux64/chrome',
+        args: [
+            '--no-sandbox',
+            '--disable-setuid-sandbox',
+            '--disable-dev-shm-usage'
+        ]
+    },
+    qrMaxRetries: 5,
+    authTimeoutMs: 60000,
+    takeoverOnConflict: true
+});
+
+client.on('loading_screen', (percent, message) => {
+    console.log('WhatsApp yükleniyor:', percent, message);
 });
 
 client.on('qr', qr => {
-    console.log('WhatsApp QR kodu:');
+    console.log('QR KODU OLUŞTU:');
     qrcode.generate(qr, { small: true });
 });
 
+client.on('authenticated', () => {
+    console.log('WhatsApp kimlik doğrulaması başarılı.');
+});
+
 client.on('ready', () => {
-    console.log('WhatsApp botu bağlandı!');
+    console.log('WhatsApp botu başarıyla bağlandı!');
+});
+
+client.on('auth_failure', msg => {
+    console.log('WhatsApp giriş hatası:', msg);
+});
+
+client.on('disconnected', reason => {
+    console.log('WhatsApp bağlantısı kesildi:', reason);
 });
 
 client.on('message', async message => {
@@ -65,14 +87,6 @@ client.on('message', async message => {
 
 console.log('WhatsApp bağlantısı başlatılıyor...');
 
-client.on('auth_failure', msg => {
-    console.log('WhatsApp giriş hatası:', msg);
-});
-
-client.on('disconnected', reason => {
-    console.log('WhatsApp bağlantısı kesildi:', reason);
-});
-
 client.initialize().catch(err => {
-    console.error('WhatsApp başlatma hatası:', err);
+    console.error('WHATSAPP BAŞLATMA HATASI:', err);
 });
