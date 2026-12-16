@@ -63,4 +63,16 @@ client.on('message', async message => {
     );
 });
 
-client.initialize();
+console.log('WhatsApp bağlantısı başlatılıyor...');
+
+client.on('auth_failure', msg => {
+    console.log('WhatsApp giriş hatası:', msg);
+});
+
+client.on('disconnected', reason => {
+    console.log('WhatsApp bağlantısı kesildi:', reason);
+});
+
+client.initialize().catch(err => {
+    console.error('WhatsApp başlatma hatası:', err);
+});
